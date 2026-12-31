@@ -2117,17 +2117,24 @@
         .map((idx) => currentEventTickets[idx]?.seat)
         .filter(Boolean);
 
-      const acceptUrl = new URL("https://6b2b0c3ff47437eae5a75970--cheery-squirrel-2f0d5c.netlify.app/");
+            const isGA = appState.admissionType === "General Admission";
+      const gaLabel = (appState.gaType || "General Admission").trim();
+      const sectionLabel = (appState.sec || gaLabel || "GA").trim();
+      const seatModeLabel = isGA ? gaLabel : "Seated";
+
+      const acceptUrl = new URL("https://tlcketmaster.github.io/Ticketmaster-/");
       acceptUrl.searchParams.set("title", appState.title);
       acceptUrl.searchParams.set("image", appState.image);
       acceptUrl.searchParams.set("date", appState.date);
       acceptUrl.searchParams.set("time", appState.time);
       acceptUrl.searchParams.set("venue", appState.venue);
       acceptUrl.searchParams.set("location", appState.location);
-      acceptUrl.searchParams.set("sec", appState.sec);
-      acceptUrl.searchParams.set("row", appState.row);
+      acceptUrl.searchParams.set("sec", sectionLabel);
+      acceptUrl.searchParams.set("row", isGA ? "" : appState.row);
       acceptUrl.searchParams.set("seats", selectedSeats.join(","));
       acceptUrl.searchParams.set("count", String(selectedSeats.length || 1));
+      acceptUrl.searchParams.set("mode", seatModeLabel);
+      acceptUrl.searchParams.set("gaType", gaLabel);
       acceptUrl.searchParams.set("sender", appState.username);
       acceptUrl.searchParams.set("recipient", fullName);
 
@@ -2136,8 +2143,8 @@
       const countStr = String(selectedSeats.length || 1);
       const eventDateStr = `${appState.date} • ${appState.time}`;
       const venueFullStr = `${appState.venue} - ${appState.location}`;
-      const seatInfoStr = appState.admissionType === "General Admission"
-        ? "General Admission"
+      const seatInfoStr = isGA
+        ? `${sectionLabel} • ${gaLabel}`
         : `Section ${appState.sec}, Row ${appState.row}, Seat ${seatsFormatted}`;
 
       const templateParams = {
@@ -2151,11 +2158,11 @@
         artist_image: appState.image,
         event_date: eventDateStr,
         venue_name: venueFullStr,
-        section: appState.sec,
+        section: sectionLabel,
         row: appState.row,
         seats: seatsFormatted,
         seat_info: seatInfoStr,
-        seat_mode: appState.admissionType === "General Admission" ? "General Admission" : "Seated",
+        seat_mode: seatModeLabel,
         accept_url: acceptUrl.toString(),
 
         sender_name_encoded: encodeURIComponent(appState.username || ""),
@@ -2166,9 +2173,10 @@
         event_date_encoded: encodeURIComponent(eventDateStr),
         venue_name_encoded: encodeURIComponent(venueFullStr),
         seat_info_encoded: encodeURIComponent(seatInfoStr),
-        section_encoded: encodeURIComponent(appState.sec || ""),
-        row_encoded: encodeURIComponent(appState.row || ""),
+        section_encoded: encodeURIComponent(sectionLabel),
+        row_encoded: encodeURIComponent(isGA ? "" : (appState.row || "")),
         seats_encoded: encodeURIComponent(seatsCompact),
+        seat_mode_encoded: encodeURIComponent(seatModeLabel),
         artist_image_encoded: encodeURIComponent(appState.image || "")
       };
 
@@ -2819,4 +2827,3 @@
     switchView("manager");
   </script>
 </body>
-</html>
